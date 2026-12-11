@@ -1,0 +1,65 @@
+[
+  {
+    "id": "b7c7b89f-3277-4abd-a9b0-0b53b6d4fd35",
+    "site_package_id": "c0ebdbcf-48a6-4af4-807c-97e6b3280633",
+    "title": "2 Hours",
+    "price_kes": 10,
+    "duration_seconds": 7200,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  },
+  {
+    "id": "aa5d6183-1933-4db8-81ea-0b8c5bbf05d0",
+    "site_package_id": "7e6f51f4-a9d0-40ea-8734-c837c4ffad7b",
+    "title": "12 Hours",
+    "price_kes": 20,
+    "duration_seconds": 43200,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  },
+  {
+    "id": "c7c253e9-fb11-436b-ad43-9a21b54f43c4",
+    "site_package_id": "4d600a38-7814-4434-8370-e693936ef368",
+    "title": "24 Hours",
+    "price_kes": 30,
+    "duration_seconds": 86400,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  },
+  {
+    "id": "9d6a6182-0781-4af1-8f79-55207cffe455",
+    "site_package_id": "0929ffc2-1cf1-4d9b-8135-3ba61145da54",
+    "title": "Daily High-Speed",
+    "price_kes": 40,
+    "duration_seconds": 86400,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  },
+  {
+    "id": "bcddba7e-b83d-4913-b95a-05f396371644",
+    "site_package_id": "417f57a8-9632-4bd5-ab8a-6ae83e57e370",
+    "title": "1 Week",
+    "price_kes": 150,
+    "duration_seconds": 604800,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  },
+  {
+    "id": "2a35a817-6edb-458e-9077-f9b5d72083bc",
+    "site_package_id": "b67fad5d-c3b1-4c26-824e-a4c6a25d6c22",
+    "title": "2 Weeks",
+    "price_kes": 280,
+    "duration_seconds": 1209600,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  },
+  {
+    "id": "e7be6983-9230-42da-ab17-076b7ba8d5c2",
+    "site_package_id": "feaed9b8-2748-4288-a022-9427ed1a3805",
+    "title": "Monthly Unlimited High-Speed",
+    "price_kes": 500,
+    "duration_seconds": 2592000,
+    "data_mb": null,
+    "rate_limit": "5M/5M"
+  }
+]

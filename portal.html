@@ -1,0 +1,863 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lightspeed WiFi</title>
+<style>
+:root{
+  --teal:#0f7d74; --teal-d:#0b625b; --teal-l:#22c3b6;
+  --ink:#12312e; --ink2:#223b38; --muted:#6b8280;
+  --bg:#eef8f7; --panel:#fff; --line:#dcebe9;
+  --ok:#15803d; --okbg:#dcfce7; --bad:#b91c1c; --badbg:#fee2e2;
+  --warn:#b45309; --warnbg:#fef3c7;
+  --shadow:0 2px 14px rgba(12,60,56,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink2);
+  font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  display:flex;flex-direction:column;min-height:100vh}
+h1,h2,h3{margin:0;color:var(--ink);line-height:1.25}
+h2{font-size:1.05rem;font-weight:700}
+
+header{background:var(--teal);color:#fff;padding:.9rem 1rem}
+.hwrap{max-width:960px;margin:0 auto;display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.mark{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);
+  display:flex;align-items:center;justify-content:center;font-weight:700;flex:0 0 40px}
+.btitle{font-weight:800;letter-spacing:.02em}
+.bsub{font-size:.8rem;opacity:.9}
+.support{margin-left:auto;text-align:right;font-size:.78rem;opacity:.95;line-height:1.35}
+.support b{display:block;font-weight:600;opacity:.8}
+
+main{flex:1;width:100%;max-width:960px;margin:0 auto;padding:1rem 1rem 2rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:1.1rem;box-shadow:var(--shadow);margin-bottom:1rem}
+.lead{color:var(--muted);margin:.3rem 0 0;font-size:.92rem}
+
+.tabs{display:flex;gap:.4rem;margin-bottom:1rem;background:#e2f2f0;padding:.3rem;border-radius:12px}
+.tabs button{flex:1;border:none;background:transparent;color:var(--teal-d);font:inherit;
+  font-weight:600;padding:.6rem .4rem;border-radius:9px;cursor:pointer}
+.tabs button.on{background:#fff;box-shadow:var(--shadow);color:var(--ink)}
+
+.pkgs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.7rem}
+.pkg{border:2px solid var(--line);border-radius:14px;padding:.85rem;cursor:pointer;
+  background:#fff;text-align:left;font:inherit;transition:border-color .12s,background .12s}
+.pkg:hover{border-color:#bfe2de}
+.pkg.on{border-color:var(--teal);background:#f2fbfa}
+.pkg .t{font-weight:700;color:var(--ink)}
+.pkg .p{font-size:1.25rem;font-weight:800;color:var(--teal-d);margin-top:.2rem}
+.pkg .d{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+
+label{display:block;font-size:.82rem;color:var(--muted);margin:0 0 .3rem}
+input{width:100%;font:inherit;padding:.8rem .9rem;border:1px solid var(--line);
+  border-radius:12px;background:#fff;color:var(--ink2)}
+input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(34,195,182,.18)}
+.btn{width:100%;font:inherit;font-weight:700;border:none;border-radius:12px;
+  padding:.9rem 1rem;background:var(--teal);color:#fff;cursor:pointer;margin-top:.8rem}
+.btn:hover{background:var(--teal-d)}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.btn.alt{background:#fff;color:var(--teal-d);border:1px solid var(--line)}
+
+.note{border-radius:12px;padding:.75rem .9rem;margin:.8rem 0 0;font-size:.9rem}
+.note.ok{background:var(--okbg);color:var(--ok)}
+.note.bad{background:var(--badbg);color:var(--bad)}
+.note.warn{background:var(--warnbg);color:var(--warn)}
+.note.info{background:#e6f4f3;color:var(--teal-d)}
+.hidden{display:none!important}
+.center{text-align:center}
+.spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.45);
+  border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:.5rem}
+.spin.dark{border-color:rgba(15,125,116,.25);border-top-color:var(--teal)}
+@keyframes sp{to{transform:rotate(360deg)}}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.05em;letter-spacing:.06em}
+
+footer{background:var(--teal);color:#fff;text-align:center;padding:.9rem;font-size:.82rem}
+.small{font-size:.8rem;color:var(--muted)}
+#payCard{position:sticky;bottom:0;z-index:5;box-shadow:0 -6px 16px rgba(0,0,0,.10)}
+@media (max-width:640px){#payCard>p{display:none} #payCard h2{margin-bottom:6px}}
+</style>
+<!-- BRAND-PAGE 2026-12-03 STYLE v4: Lightspeed24x7 black & yellow; slim header; 3-column package cards -->
+<style>
+:root{--lsk:#0B1220;--lsy:#FFC400;--lsy-d:#e0ac00}
+body{background:#f4f5f7}
+header.lsh{background:var(--lsk);color:#fff;padding:.45rem .8rem;border-bottom:3px solid var(--lsy)}
+header.lsh .hwrap{flex-wrap:nowrap;gap:.55rem}
+header.lsh .lslogo{width:34px;height:34px;flex:0 0 34px;display:block}
+header.lsh .btitle{font-weight:800;font-size:1.02rem;letter-spacing:.01em;line-height:1.1}
+header.lsh .btitle span{color:var(--lsy)}
+header.lsh .bsub{font-size:.74rem;opacity:.85;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+header.lsh .lshelp{margin-left:auto;flex:0 0 auto;background:var(--lsy);color:var(--lsk);font-weight:800;font-size:.8rem;
+  text-decoration:none;border-radius:999px;padding:.38rem .75rem;white-space:nowrap}
+#support{display:none}
+main{padding-top:.75rem}
+.tabs{background:#e7e9ee}
+.tabs button{color:#3a4252}
+.tabs button.on{color:var(--lsk)}
+.card h2{color:var(--lsk)}
+.pkgs{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}
+@media (min-width:640px){.pkgs{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:330px){.pkgs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pkg{text-align:center;padding:.55rem .3rem .45rem;border:1.5px solid #e3e6ec;border-top:5px solid var(--lsk);border-radius:14px}
+.pkg .t{font-size:.78rem;line-height:1.2;color:#2a3140;font-weight:700}
+.pkg .p{font-size:1.12rem;white-space:nowrap;color:var(--lsk);margin:.15rem 0 0}
+.pkg .d{font-size:.68rem}
+.pkg::after{content:"BUY";display:block;margin-top:.5rem;background:var(--lsk);color:var(--lsy);font-weight:800;
+  font-size:.72rem;letter-spacing:.06em;border-radius:8px;padding:.32rem 0}
+.pkg:hover{border-color:#c9ced8}
+.pkg.on{border-color:var(--lsy);border-top-color:var(--lsy);background:#fffbea}
+.pkg.on::after{content:"\2713";background:var(--lsy);color:var(--lsk)}
+.btn{background:var(--lsy);color:var(--lsk);font-weight:800}
+.btn:hover{background:var(--lsy-d)}
+.btn:disabled{background:#e9dfb8;color:#6b6250;opacity:1}
+input:focus{border-color:var(--lsy);box-shadow:0 0 0 3px rgba(255,196,0,.25)}
+footer{background:var(--lsk);color:#cfd3db}
+.lsmini a{color:var(--lsk)}
+</style>
+</head>
+<body>
+
+<header class="lsh">
+  <div class="hwrap">
+    <svg class="lslogo" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="22" fill="#FFC400"/><path d="M34 22H47L38 62H68L65 76H21Z" fill="#0B1220"/><circle cx="46" cy="56" r="3.8" fill="#0B1220"/><path d="M47.56 47.14A9 9 0 0 1 54.86 54.44M48.78 40.24A16 16 0 0 1 61.76 53.22M49.99 33.35A23 23 0 0 1 68.65 52.01" fill="none" stroke="#0B1220" stroke-width="5" stroke-linecap="round"/></svg>
+    <div style="min-width:0">
+      <div class="btitle">Lightspeed<span>24x7</span></div>
+      <div class="bsub" id="lsSite">Choose your package &amp; pay via M-PESA</div>
+    </div>
+    <a class="lshelp" id="lsHelp" href="tel:0715085056">&#128222; Help</a>
+    <div class="support" id="support"><b>Support</b>0715 085 056 &middot; 0119 170 000</div>
+  </div>
+</header>
+
+<main>
+  <div id="banner"></div>
+  <div id="cutnotice"></div>
+  <div id="lsApp" class="lsfix hidden" style="background:#e8f5f3;border-color:#9fd3cc;color:#12312e">
+    <div class="row"><div class="ic" style="background:#0f7d74">&#128241;</div><div><b>New: the free Lightspeed app</b><br>Pay once and your time stays safe, even when your phone changes its WiFi address. No more paying twice.</div></div>
+    <div class="act"><a href="https://connect.lightspeed24x7.com/app/" style="flex:1;min-width:120px;text-align:center;text-decoration:none;font-weight:700;border-radius:10px;padding:.6rem .7rem;background:#0f7d74;color:#fff">Open the app</a><button id="lsAppHide">Not now</button></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button data-t="buy" class="on">Buy</button>
+    <button data-t="voucher">Voucher</button>
+    <button data-t="recover">Recover</button>
+  </div>
+
+  <!-- BUY -->
+  <section id="tab-buy">
+    <div class="card">
+      <h2>Choose a package</h2>
+      <div id="pkgs" class="pkgs" style="margin-top:.9rem">
+        <p class="small"><span class="spin dark"></span>Loading packagesâ¦</p>
+      </div>
+    </div>
+
+    <div class="card" id="payCard">
+      <h2>Pay with M-PESA</h2>
+      <p class="lead">Enter the phone number to be charged. You'll get a prompt on that phone.</p>
+      <div style="margin-top:.9rem">
+        <label for="phone">M-PESA phone number</label>
+        <input id="phone" type="tel" inputmode="numeric" autocomplete="tel"
+               placeholder="07XX XXX XXX">
+      </div>
+      <button class="btn" id="payBtn" disabled>Select a package first</button>
+      <div id="payNote"></div>
+    </div>
+  </section>
+
+  <!-- VOUCHER -->
+  <section id="tab-voucher" class="hidden">
+    <div class="card">
+      <h2>Use a voucher</h2>
+      <p class="lead">Enter the code exactly as you received it.</p>
+      <div style="margin-top:.9rem">
+        <label for="vcode">Voucher code</label>
+        <input id="vcode" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" placeholder="ABCD123456">
+      </div>
+      <button class="btn" id="vBtn">Connect to network</button>
+      <div id="vNote"></div>
+    </div>
+  </section>
+
+  <!-- RECOVER -->
+  <section id="tab-recover" class="hidden">
+    <div class="card">
+      <h2>Already paid but no internet?</h2>
+      <p class="lead">Enter the phone number you paid with, or your M-PESA receipt number,
+         and we'll reconnect this device.</p>
+      <p class="small">If this keeps happening, set your phone to use its own WiFi address for this network: Android <b>Privacy â Use device MAC</b>, iPhone <b>Private Wi-Fi Address â Off</b>. <a href="#" class="lsHowLink">Show me how</a></p>
+      <div style="margin-top:.9rem">
+        <label for="rphone">Phone number used to pay</label>
+        <input id="rphone" type="tel" inputmode="numeric" placeholder="07XX XXX XXX">
+      </div>
+      <div style="margin-top:.7rem">
+        <label for="rreceipt">â¦or M-PESA receipt number</label>
+        <input id="rreceipt" autocomplete="off" autocapitalize="characters"
+               spellcheck="false" placeholder="e.g. SDJ4K2L9XZ">
+      </div>
+      <button class="btn" id="rBtn">Reconnect me</button>
+      <div id="rNote"></div>
+    </div>
+  </section>
+
+  <p class="small center" id="devline"></p>
+</main>
+
+<footer>&copy; 2026 Lightspeed WiFi</footer>
+
+<!-- posted to the router to actually open the session -->
+<form id="loginForm" method="post" style="display:none">
+  <input type="hidden" name="username" id="lfUser">
+  <input type="hidden" name="password" id="lfPass">
+  <input type="hidden" name="dst" id="lfDst">
+  <input type="hidden" name="popup" value="false"><!-- no router status pop-up (26 Oct 2026) -->
+</form>
+
+<script>
+"use strict";
+
+/* ---------------- configuration ---------------- */
+var API = "https://connect.lightspeed24x7.com/api";
+var API_APP = "https://connect.lightspeed24x7.com/api-test";  /* the Lightspeed app's API (APP-PASS) */
+
+/* ---------------- query parameters -------------
+   Supplied by the small redirect page on the MikroTik:
+     site  - site code, e.g. EMINING
+     mac   - $(mac)
+     login - $(link-login-only)   where we POST to open the session
+     orig  - $(link-orig)         where to send the customer afterwards
+     err   - $(error)             router's own message, if any
+     router- optional router uuid
+------------------------------------------------- */
+var Q = new URLSearchParams(location.search);
+var SITE   = (Q.get("site") || "").trim().toUpperCase();
+var MAC    = (Q.get("mac")  || "").trim();
+var LOGIN  = Q.get("login") || "";
+var ORIG   = Q.get("orig")  || "http://www.google.com";
+var ERRMSG = (Q.get("err")  || "").trim();
+var ROUTER = (Q.get("router") || "").trim();
+// SITEINFO: per-site display name and support numbers (edit here)
+var SITEINFO = {
+  KISIIPOLY:  ["Kisii National Polytechnic",            "0729 516 173 &middot; 0715 085 056 &middot; 0119 170 000"],
+  SHAMBARERE: ["Shamberere Technical Training Institute","0769 143 848 &middot; 0715 085 056 &middot; 0119 170 000"],
+  MATILI:     ["Matili Technical Training Institute",   "0113 358 376 &middot; 0715 085 056"],
+  RVIST:      ["Rift Valley Institute of Science & Technology","0732 317 561 &middot; 0715 085 056 &middot; 0119 170 000"],
+  MAASAIMARA: ["Maasai Mara University",                "0110 568 418 &middot; 0715 085 056 &middot; 0119 170 000"],
+  EGERTON:    ["Egerton University",                    "0704 144 129 &middot; 0792 434 371 &middot; 0715 085 056"],
+  MOI:        ["Moi University",                        "0704 637 789 &middot; 0707 537 730 &middot; 0715 085 056"],
+  RONGO:      ["Rongo University",                      "0796 467 403 &middot; 0708 576 215 &middot; 0715 085 056"],
+  KISII:      ["Kisii University",                      "0729 516 173 &middot; 0738 788 875 &middot; 0715 085 056"],
+  KAIBOI:     ["Kaiboi National Polytechnic",           "0728 060 514 &middot; 0715 085 056 &middot; 0119 170 000"],
+  KABIANGA:   ["University of Kabianga",                "0726 910 270 &middot; 0715 085 056 &middot; 0119 170 000"],
+  KIBABII:    ["Kibabii University",                    "0743 646 319 &middot; 0715 085 056 &middot; 0119 170 000"],
+  SANGALO:    ["Sangalo Institute of Science & Technology","0740 180 164 &middot; 0707 065 183 &middot; 0715 085 056"],
+  MAWEGO:     ["Mawego Technical Training Institute",   "0111 494 804 &middot; 0715 085 056 &middot; 0119 170 000"],
+  KABARAK:    ["Kabarak University",                    "0792 434 371 &middot; 0715 085 056 &middot; 0119 170 000"],
+  EMINING:    ["Emining",                               "0715 085 056 &middot; 0119 170 000"]
+};
+(function(){
+  var info = SITEINFO[SITE]; if (!info) return;
+  var sup = document.getElementById("support"); if (sup) sup.innerHTML = "<b>Support</b>" + info[1];
+  var subs = Array.prototype.slice.call(document.querySelectorAll("div,p,span")).filter(function(e){
+    return e.children.length === 0 && /Choose your package/.test(e.textContent); });
+  if (subs.length) subs[0].textContent = info[0] + " Â· Choose your package & pay via M-PESA";
+  document.title = "Lightspeed WiFi Â· " + info[0];
+})();
+
+// Post-cutover notice for sites whose customers may still hold unexpired Centipid codes
+var NOTICE_SITES = ["SANGALO","KABARAK","MAWEGO"];
+(function(){
+  if (NOTICE_SITES.indexOf(SITE) < 0) return;
+  var b = document.getElementById("cutnotice"); if (!b) return;
+  b.innerHTML = '<div style="background:#fff8e1;border:1px solid #ffe082;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-size:.9rem;line-height:1.45;color:#5d4037">'
+    + '<b>Already bought WiFi and still have time left?</b> You do not need to pay again. Tap <b>Voucher</b> above and enter the code from your Lightspeed SMS, for example <b>R12345-6789</b>.'
+    + '</div>';
+})();
+
+var $ = function(s){ return document.querySelector(s); };
+function esc(v){ if(v===null||v===undefined) return "";
+  return String(v).replace(/[&<>"']/g,function(c){
+    return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+function note(el,msg,kind){ el.innerHTML = msg ? '<div class="note '+(kind||"info")+'">'+msg+"</div>" : ""; }
+
+function api(path,opts){
+  opts=opts||{};
+  return fetch((opts.base||API)+path,{
+    method:opts.method||"GET",
+    headers:opts.body!==undefined?{"Content-Type":"application/json"}:undefined,
+    body:opts.body!==undefined?JSON.stringify(opts.body):undefined
+  }).then(function(r){
+    return r.text().then(function(t){
+      var d=null; if(t){ try{ d=JSON.parse(t); }catch(e){ d=t; } }
+      if(!r.ok){
+        var det = d && d.detail!==undefined ? d.detail : (typeof d==="string"?d:r.statusText);
+        if(Array.isArray(det)) det = det.map(function(x){ return x.msg||JSON.stringify(x); }).join("; ");
+        throw new Error(det || ("Something went wrong ("+r.status+")"));
+      }
+      return d;
+    });
+  });
+}
+function asList(d){
+  if(Array.isArray(d)) return d;
+  if(d && typeof d==="object"){
+    var k=["items","results","data","packages"];
+    for(var i=0;i<k.length;i++) if(Array.isArray(d[k[i]])) return d[k[i]];
+  }
+  return [];
+}
+function normalisePhone(v){
+  var s=String(v||"").replace(/[^0-9]/g,"");
+  if(s.length===10 && (s.indexOf("07")===0 || s.indexOf("01")===0)) return "254"+s.slice(1);
+  if(s.length===12 && s.indexOf("254")===0) return s;
+  if(s.length===9 && (s[0]==="7"||s[0]==="1")) return "254"+s;
+  return null;
+}
+function money(v){ return "KES " + Math.round(Number(v||0)); }
+function human(sec,mb){
+  var bits=[];
+  if(sec){
+    var h=sec/3600;
+    if(sec%86400===0) bits.push((sec/86400)+(sec/86400===1?" day":" days"));
+    else if(sec%3600===0) bits.push(h+(h===1?" hour":" hours"));
+    else if(sec>=3600) bits.push(Math.floor(h)+" hr "+Math.round((sec%3600)/60)+" min");
+    else bits.push(Math.round(sec/60)+" min");
+  }
+  if(mb) bits.push(mb>=1024 ? (Math.round(mb/1024*10)/10)+" GB" : mb+" MB");
+  return bits.join(" Â· ");
+}
+
+/* ---------------- banner / preconditions ---------------- */
+(function(){
+  var b=$("#banner"), msgs=[];
+  if(ERRMSG) msgs.push('<div class="note bad">'+esc(ERRMSG)+"</div>");
+  if(!MAC || !LOGIN){
+    msgs.push('<div class="note warn"><b>Open this page from the WiFi login screen.</b><br>' +
+      "Connect to the Lightspeed WiFi network and your browser will bring you here with " +
+      "everything it needs. Opened directly, this page cannot connect your device.</div>");
+  }
+  if(!SITE) msgs.push('<div class="note warn">No site was supplied, so packages cannot be shown.</div>');
+  b.innerHTML = msgs.join("");
+})();
+
+/* Device id is support-desk detail, not customer copy. Shown only with ?debug=1 */
+if(Q.get("debug")==="1"){ $("#devline").textContent = MAC ? ("This device: " + MAC) : ""; }
+
+/* ---------------- tabs ---------------- */
+$("#tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-t]"); if(!b) return;
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(x){
+    x.classList.toggle("on", x===b); });
+  ["buy","voucher","recover"].forEach(function(t){
+    $("#tab-"+t).classList.toggle("hidden", t!==b.dataset.t); });
+});
+
+/* ---------------- device registration ----------------
+   /hotspot/pay refuses a device the API has never seen, so the device must be
+   registered first. The endpoint resolves the router from the site code, so no
+   router id is needed. Registration is idempotent -- it just bumps last_seen.  */
+var DEVICE_READY = null;
+function ensureDevice(){
+  if(!MAC || !SITE){
+    return Promise.reject(new Error(
+      "Open this page from the WiFi login screen so we can identify your device."));
+  }
+  if(DEVICE_READY) return DEVICE_READY;
+  var body = { mac_address: MAC, site: SITE };
+  if(ROUTER) body.router_id = ROUTER;
+  DEVICE_READY = api("/hotspot/device", { method:"POST", body: body })
+    .catch(function(e){ DEVICE_READY = null; throw e; });   /* let it be retried */
+  return DEVICE_READY;
+}
+/* Warm it on load so the first tap is quick. Failure here is not shown -- the
+   button press will surface it with the right wording. */
+if(MAC && SITE){ ensureDevice().catch(function(){}); }
+
+/* ---------------- the actual connect step ---------------- */
+function openSession(username,password,label){
+  if(!LOGIN){
+    alert("Your details:\n\nUsername: "+username+"\nPassword: "+password+
+          "\n\nEnter these on the WiFi login screen.");
+    return;
+  }
+  $("#lfUser").value = username;
+  $("#lfPass").value = password;
+  $("#lfDst").value  = ORIG;
+  var f=$("#loginForm"); f.action = LOGIN;
+  document.body.insertAdjacentHTML("beforeend",
+    '<div class="note ok" style="position:fixed;left:1rem;right:1rem;bottom:1rem;text-align:center">'+
+    '<span class="spin dark"></span>'+esc(label||"Connecting you nowâ¦")+"</div>");
+  setTimeout(function(){ f.submit(); }, 400);
+}
+
+/* ---------------- packages ---------------- */
+var PACKAGES=[], CHOSEN=null;
+
+function loadPackages(){
+  var box=$("#pkgs");
+  if(!SITE){ box.innerHTML='<p class="small">No site supplied.</p>'; return; }
+  api("/hotspot/packages?site_code="+encodeURIComponent(SITE)).then(asList).then(function(list){
+    PACKAGES=list;
+    if(!list.length){ box.innerHTML='<p class="small">No packages are available here yet.</p>'; return; }
+    box.innerHTML = list.map(function(p,i){
+      var price = p.site_price_kes!=null ? p.site_price_kes : p.price_kes;
+      return '<button class="pkg" data-i="'+i+'">'+
+        '<div class="t">'+esc(p.title)+"</div>"+
+        '<div class="p">'+money(price)+"</div>"+
+        '<div class="d">'+esc(human(p.duration_seconds,p.data_mb))+"</div>"+
+        "</button>";
+    }).join("");
+    box.addEventListener("click",function(e){
+      var b=e.target.closest(".pkg"); if(!b) return;
+      Array.prototype.forEach.call(box.querySelectorAll(".pkg"),function(x){
+        x.classList.toggle("on", x===b); });
+      CHOSEN = PACKAGES[Number(b.dataset.i)];
+      var price = CHOSEN.site_price_kes!=null ? CHOSEN.site_price_kes : CHOSEN.price_kes;
+      var btn=$("#payBtn");
+      btn.disabled=false;
+      btn.textContent = "Pay " + money(price) + " with M-PESA";
+      try{ $("#payCard").scrollIntoView({behavior:"smooth",block:"start"}); setTimeout(function(){ $("#phone").focus(); },400); }catch(_e){}
+    });
+  }).catch(function(e){
+    box.innerHTML='<div class="note bad">Could not load packages. '+esc(e.message)+"</div>";
+  });
+}
+loadPackages();
+
+/* ---------------- pay ---------------- */
+var POLL=null;
+$("#payBtn").addEventListener("click",function(){
+  var btn=this, out=$("#payNote");
+  if(!CHOSEN) return;
+  var phone = normalisePhone($("#phone").value);
+  if(!phone){ note(out,"Enter a valid Safaricom number, e.g. 0712 345 678.","bad"); return; }
+  if(!MAC){ note(out,"This page needs to be opened from the WiFi login screen.","bad"); return; }
+
+  var price = CHOSEN.site_price_kes!=null ? CHOSEN.site_price_kes : CHOSEN.price_kes;
+  var body = {
+    mac_address: MAC, phone_number: phone, site: SITE,
+    site_package_id: CHOSEN.site_package_id || CHOSEN.id,
+    amount: price
+  };
+  if(ROUTER) body.router_id = ROUTER;
+
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Sending requestâ¦';
+  note(out,"");
+
+  ensureDevice().then(function(){
+    return api("/hotspot/pay",{method:"POST",body:body});
+  }).then(function(d){
+    var pid = d && (d.payment_id || d.id);
+    if(!pid) throw new Error("Payment did not start. Please try again.");
+    note(out,"<b>Check your phone.</b><br>Enter your M-PESA PIN to approve "+
+             money(price)+". This page will connect you automatically.","info");
+    btn.innerHTML='<span class="spin"></span>Waiting for paymentâ¦';
+    waitForPayment(pid, phone, out, btn);
+  }).catch(function(e){
+    note(out,esc(e.message),"bad");
+    btn.disabled=false; btn.textContent="Pay "+money(price)+" with M-PESA";
+  });
+});
+
+function cooldown(btn,label,secs){
+  var n=secs||60;
+  btn.disabled=true; btn.textContent=label+" ("+n+")";
+  clearInterval(btn._cd);
+  btn._cd=setInterval(function(){
+    n--;
+    if(n<=0){ clearInterval(btn._cd); btn.disabled=false; btn.textContent=label; }
+    else { btn.textContent=label+" ("+n+")"; }
+  },1000);
+}
+
+function waitForPayment(pid, phone, out, btn){
+  var started=Date.now(), LIMIT=180000;
+  clearInterval(POLL);
+  POLL = setInterval(function(){
+    if(Date.now()-started > LIMIT){
+      clearInterval(POLL);
+      note(out,"We haven't seen the payment yet. If your M-PESA message has arrived, "+
+               "use the <b>Recover</b> tab with this number.","warn");
+      cooldown(btn,"Try again",60);
+      return;
+    }
+    api("/hotspot/payment/"+encodeURIComponent(pid)).then(function(p){
+      var st=String(p && (p.status||"")).toLowerCase();
+      if(st==="success"||st==="completed"||st==="paid"){
+        clearInterval(POLL);
+        note(out,"Payment received. Connectingâ¦","ok");
+        grabCredentials(pid,out,btn);
+      }else if(st==="failed"||st==="cancelled"||st==="timeout"){
+        clearInterval(POLL);
+        note(out,"The payment was not completed ("+esc(st)+"). You have not been charged.","bad");
+        cooldown(btn,"Try again",60);
+      }
+    }).catch(function(){ /* keep polling through a blip */ });
+  }, 3000);
+}
+
+function grabCredentials(pid,out,btn){
+  api("/hotspot/credentials?payment_id="+encodeURIComponent(pid)+
+      "&mac="+encodeURIComponent(MAC)+"&site="+encodeURIComponent(SITE))
+    .then(function(c){
+      if(!c || !c.username) throw new Error("Payment succeeded but no login was returned.");
+      openSession(c.username, c.password, "Payment received â connecting you nowâ¦");
+    })
+    .catch(function(e){
+      note(out,"Your payment went through, but connecting failed: "+esc(e.message)+
+               "<br>Use the <b>Recover</b> tab, or call support. You have not lost your money.","bad");
+      if(btn){ btn.disabled=true; btn.textContent="Already paid \u2014 use Recover"; }
+    });
+}
+
+/* ---------------- voucher ---------------- */
+$("#vBtn").addEventListener("click",function(){
+  var btn=this, out=$("#vNote");
+  var code=($("#vcode").value||"").trim().toUpperCase();
+  if(!code){ note(out,"Enter your voucher code.","bad"); return; }
+  if(!MAC){ note(out,"This page needs to be opened from the WiFi login screen.","bad"); return; }
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Checkingâ¦';
+  var body={code:code, mac_address:MAC, site:SITE};
+  if(ROUTER) body.router_id=ROUTER;
+  if(window.LS_APP_PASS && code===window.LS_APP_CODE) body.app_pass=window.LS_APP_PASS;  /* APP-PASS */
+  ensureDevice().then(function(){
+    /* APP-PASS: codes handed over by the signed-in app are redeemed by the app's own API
+       (same database), which knows the pass. Everything else is unchanged. */
+    return api("/hotspot/voucher/redeem",{method:"POST",body:body,base:(body.app_pass?API_APP:undefined)});
+  }).then(function(c){
+    if(!c||!c.username) throw new Error("That voucher could not be used.");
+    note(out,"Voucher accepted. Connectingâ¦","ok");
+    openSession(c.username,c.password,"Voucher accepted â connecting you nowâ¦");
+  }).catch(function(e){
+    note(out,esc(e.message),"bad");
+    btn.disabled=false; btn.textContent="Connect to network";
+  });
+});
+
+/* ---------------- recover ---------------- */
+$("#rBtn").addEventListener("click",function(){
+  var btn=this, out=$("#rNote");
+  var phone=normalisePhone($("#rphone").value);
+  var receipt=($("#rreceipt").value||"").trim().toUpperCase();
+  if(!phone && !receipt){ note(out,"Enter the phone number you paid with, or your receipt number.","bad"); return; }
+  if(!MAC){ note(out,"This page needs to be opened from the WiFi login screen.","bad"); return; }
+  btn.disabled=true; btn.innerHTML='<span class="spin"></span>Lookingâ¦';
+  var body={mac:MAC, site:SITE, hours_window:48};
+  if(phone) body.phone_number=phone;
+  if(receipt) body.mpesa_receipt=receipt;
+  ensureDevice().then(function(){
+    return api("/hotspot/recover",{method:"POST",body:body});
+  }).then(function(c){
+    if(c && c.username){
+      note(out,"Found it. Connectingâ¦","ok");
+      openSession(c.username,c.password,"Found your package â connecting you nowâ¦");
+    }else if(c && c.radius_password){
+      note(out,"Found it. Connectingâ¦","ok");
+      openSession(c.username||c.radius_username, c.radius_password, "Connecting you nowâ¦");
+    }else{
+      throw new Error("We could not find a recent payment for that. Please call support.");
+    }
+  }).catch(function(e){
+    note(out,esc(e.message),"bad");
+    btn.disabled=false; btn.textContent="Reconnect me";
+  });
+});
+</script>
+<!-- reconnect: remember the paying phone in this browser; offer one-tap recovery -->
+<script>
+(function(){
+  var K="ls_paid_phone";
+  function get(){ try{ return localStorage.getItem(K)||""; }catch(e){ return ""; } }
+  function set(v){ try{ if(v) localStorage.setItem(K,v); }catch(e){} }
+  /* remember the number the moment they tap Pay (capture phase: runs before the real handler) */
+  var pb=document.getElementById("payBtn");
+  if(pb) pb.addEventListener("click",function(){ set(normalisePhone(document.getElementById("phone").value)); },true);
+  var saved=get(), rp=document.getElementById("rphone");
+  if(saved && rp && !rp.value) rp.value=saved;
+  if(!saved || !MAC || !SITE) return;
+  var tabs=document.getElementById("tabs"); if(!tabs) return;
+  var box=document.createElement("div");
+  box.className="note info"; box.style.marginBottom="1rem";
+  box.innerHTML='<b>Already paid on this phone?</b> Your package may still be running. '+
+    '<button id="lsReconnect" style="margin-top:.5rem;width:100%">Reconnect '+esc(saved)+'</button>'+
+    '<div id="lsRcNote"></div>'+
+    '<div style="font-size:.85em;opacity:.8;margin-top:.5rem">Getting cut off? Set this phone to use its own WiFi address for this network. '+
+    '<a href="#" class="lsHowLink">Show me how</a></div>';
+  tabs.parentNode.insertBefore(box,tabs);
+  document.getElementById("lsReconnect").addEventListener("click",function(){
+    var btn=this, out=document.getElementById("lsRcNote");
+    btn.disabled=true; btn.innerHTML='<span class="spin"></span>Lookingâ¦';
+    ensureDevice().then(function(){
+      return api("/hotspot/recover",{method:"POST",body:{mac:MAC,site:SITE,hours_window:48,phone_number:saved}});
+    }).then(function(c){
+      if(c && c.username){ note(out,"Found it. Connectingâ¦","ok"); openSession(c.username,c.password,"Found your package â connecting you nowâ¦"); }
+      else throw new Error("No running package found for "+saved+". Buy a new one below.");
+    }).catch(function(e){ note(out,esc(e.message),"warn"); btn.disabled=false; btn.textContent="Reconnect "+saved; });
+  });
+})();
+</script>
+<!-- APP-HANDOFF 2026-10-16: "Connect this phone" in the Lightspeed app leaves a code here
+     (same site, so same browser storage). Only acts when that key exists, so normal
+     customers see no difference. The code is used once, then forgotten. -->
+<script>
+(function(){
+  var K="ls_app_voucher", raw=null, h=null;
+  try{ raw=localStorage.getItem(K); }catch(e){}
+  try{ localStorage.removeItem(K); }catch(e){}
+  try{ h=raw?JSON.parse(raw):null; }catch(e){}
+  if(h && (Date.now()-(h.ts||0)) > 20*60*1000) h=null;
+  // The app also puts the code in the address it opens (http://neverssl.com/?lsc=CODE),
+  // which the router hands us as "orig". That works even in the phone's pop-up
+  // sign-in window, which has its own storage.
+  try{
+    var o=new URL(ORIG), c=(o.searchParams.get("lsc")||"").replace(/[^A-Za-z0-9-]/g,"").toUpperCase();
+    var lp=(o.searchParams.get("lsp")||Q.get("lsp")||"").replace(/[^A-Za-z0-9_.-]/g,"");
+    if(lp) o.searchParams.delete("lsp");
+    if(c){ o.searchParams.delete("lsc"); if(!h && c.length>=6 && c.length<=12) h={code:c}; }
+    if(c||lp) ORIG=o.toString();
+    if(h && lp && !h.pass) h.pass=lp;
+  }catch(e){}
+  if(!h || !h.code || !MAC || !LOGIN) return;
+  /* APP-PASS: a one-time pass from the signed-in app lets the code move to this phone at once */
+  if(h.pass){ window.LS_APP_PASS=String(h.pass); window.LS_APP_CODE=String(h.code).toUpperCase(); }
+  var vt=document.querySelector('#tabs button[data-t="voucher"]'); if(vt) vt.click();
+  var inp=document.getElementById("vcode"); if(inp) inp.value=String(h.code).toUpperCase();
+  note(document.getElementById("vNote"),"Using the code from the Lightspeed appâ¦","info");
+  setTimeout(function(){ var b=document.getElementById("vBtn"); if(b && !b.disabled) b.click(); },300);
+})();
+</script>
+<!-- MACFIX-GUIDE 2026-10-21: phones on a private (random) WiFi address lose their package when
+     the address changes. Detect it from the MAC the router passes us and show a short,
+     phone-specific guide. Display only: no billing logic changes. Normal phones see nothing new
+     except the "Show me how" links. -->
+<style>
+.lsfix{background:#fff8e1;border:1px solid #ffe082;border-radius:14px;padding:.85rem 1rem;margin:0 0 1rem;color:#5d4037;font-size:.92rem}
+.lsfix b{color:#4e342e}
+.lsfix .row{display:flex;gap:.6rem;align-items:flex-start}
+.lsfix .ic{flex:0 0 28px;height:28px;border-radius:50%;background:#ffb300;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.lsfix .act{display:flex;gap:.5rem;margin-top:.7rem;flex-wrap:wrap}
+.lsfix .act button{flex:1;min-width:120px;font:inherit;font-weight:700;border-radius:10px;padding:.6rem .7rem;cursor:pointer;border:1px solid #e0b84c;background:#fff;color:#5d4037}
+.lsfix .act button.pri{background:#0f7d74;border-color:#0f7d74;color:#fff}
+.lsfix .os{display:flex;gap:.4rem;margin:.8rem 0 .5rem}
+.lsfix .os button{flex:1;font:inherit;font-weight:600;border:1px solid #e0b84c;background:#fff;color:#5d4037;border-radius:9px;padding:.45rem;cursor:pointer}
+.lsfix .os button.on{background:#5d4037;border-color:#5d4037;color:#fff}
+.lsfix ol{margin:.2rem 0 0;padding-left:1.25rem}
+.lsfix li{margin:.35rem 0}
+.note a{color:inherit}
+.lsfix .after{margin-top:.7rem;padding-top:.7rem;border-top:1px dashed #e0b84c;font-size:.88rem}
+</style>
+<script>
+(function(){
+  /* A MAC whose first byte has the "locally administered" bit set was made up by the phone. */
+  function isPrivate(m){
+    var h=String(m||"").replace(/[^0-9a-fA-F]/g,"");
+    return h.length>=12 && (parseInt(h.substr(0,2),16) & 2) === 2;
+  }
+  var UA=navigator.userAgent||"";
+  var OS=/iPhone|iPad|iPod/.test(UA) ? "ios" : (/Android/.test(UA) ? "android" : "android");
+  var PRIV=isPrivate(MAC);
+
+  var STEPS={
+    android:'<ol>'+
+      '<li>Open <b>Settings â Wi-Fi</b> <span style="opacity:.75">(Samsung: Settings â Connections â Wi-Fi)</span>.</li>'+
+      '<li>Tap the <b>â gear</b> next to this <b>Lightspeed WiFi</b> network.</li>'+
+      '<li>Tap <b>Privacy</b> <span style="opacity:.75">(Samsung: <b>View more â MAC address type</b>)</span>.</li>'+
+      '<li>Choose <b>Use device MAC</b> <span style="opacity:.75">(Samsung: <b>Phone MAC</b>)</span>.</li>'+
+      '<li>The phone reconnects by itself. Come back to this page.</li></ol>',
+    ios:'<ol>'+
+      '<li>Open <b>Settings â Wi-Fi</b>.</li>'+
+      '<li>Tap the <b>â</b> next to this <b>Lightspeed WiFi</b> network.</li>'+
+      '<li>Set <b>Private Wi-Fi Address</b> to <b>Off</b>.</li>'+
+      '<li>Tap <b>Rejoin</b>. Come back to this page.</li></ol>'
+  };
+  var AFTER='<div class="after"><b>Already paid?</b> After the change, open <b>Recover</b> and enter your '+
+    '<b>M-PESA receipt code</b> (from the M-PESA SMS). Your remaining time moves to this phone. '+
+    'If it says <i>in use on another phone</i>, wait 15 minutes and try again: that is your phone\'s old address switching off.</div>';
+
+  var box=document.createElement("div");
+  box.className="lsfix hidden"; box.id="lsFix";
+  function render(open){
+    box.innerHTML=
+      '<div class="row"><div class="ic">!</div><div>'+
+        '<b>Keep your WiFi package working</b><br>'+
+        (PRIV ? 'This phone is using a <b>private (random) WiFi address</b>. When it changes, your package stops working and you are asked to pay or reconnect. Fixing it takes 30 seconds, once.'
+              : 'If your package keeps stopping, your phone may be changing its WiFi address. Fixing it takes 30 seconds, once.')+
+      '</div></div>'+
+      (open ?
+        '<div class="os"><button data-os="android"'+(OS==="android"?' class="on"':'')+'>Android</button>'+
+        '<button data-os="ios"'+(OS==="ios"?' class="on"':'')+'>iPhone</button></div>'+
+        '<div id="lsSteps">'+STEPS[OS]+'</div>'+AFTER+
+        '<div class="act"><button id="lsHide">Hide</button></div>'
+      :
+        '<div class="act"><button class="pri" id="lsShow">Show me how</button><button id="lsHide">Not now</button></div>');
+  }
+  function open(){ render(true); box.classList.remove("hidden"); try{ box.scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }
+  box.addEventListener("click",function(e){
+    var t=e.target;
+    if(t.id==="lsShow"){ render(true); }
+    else if(t.id==="lsHide"){ box.classList.add("hidden"); try{ sessionStorage.setItem("ls_fix_hide","1"); }catch(_e){} }
+    else if(t.dataset && t.dataset.os){
+      OS=t.dataset.os; render(true);
+    }
+  });
+  var anchor=document.getElementById("tabs");
+  if(anchor && anchor.parentNode) anchor.parentNode.insertBefore(box, anchor);
+  var hidden=false; try{ hidden=sessionStorage.getItem("ls_fix_hide")==="1"; }catch(e){}
+  if(PRIV && !hidden){ render(false); box.classList.remove("hidden"); }
+
+  /* "Show me how" links elsewhere on the page */
+  document.addEventListener("click",function(e){
+    var a=e.target.closest && e.target.closest(".lsHowLink");
+    if(a){ e.preventDefault(); open(); }
+  });
+
+  /* When an error is about moving a package between phones/addresses, add the fix under it
+     and open the guide. Only the wording shown changes; the request itself is untouched. */
+  var MOVE=/another phone|another device|moved to another phone|on this phone|in use/i;
+  var _note=note;
+  note=function(el,msg,kind){
+    _note(el,msg,kind);
+    if(msg && (kind==="bad"||kind==="warn") && MOVE.test(String(msg)) && el){
+      el.insertAdjacentHTML("beforeend",
+        '<div class="note warn" style="margin-top:.5rem">This usually happens when the phone changes its WiFi address. '+
+        '<a href="#" class="lsHowLink"><b>Fix it in 30 seconds</b></a>, then try again.</div>');
+      if(PRIV) open();
+    }
+  };
+})();
+</script>
+<script>
+/* APP-PROMO 26 Oct 2026: point buyers at the Lightspeed app. Add a site code to switch it on there. */
+(function(){
+  var APP_SITES={RONGO:1};
+  var c=document.getElementById("lsApp");
+  if(!c || !APP_SITES[SITE]) return;
+  try{ if(sessionStorage.getItem("ls_app_hide")==="1") return; }catch(e){}
+  c.classList.remove("hidden");
+  document.getElementById("lsAppHide").onclick=function(){ c.classList.add("hidden"); try{ sessionStorage.setItem("ls_app_hide","1"); }catch(e){} };
+})();
+</script>
+<!-- RESUME-TOKEN 2026-12-02: after a successful connect the page keeps a private key in this
+     phone's browser. If the phone comes back on a new (random) WiFi address, the key moves the
+     package to the new address and reconnects it automatically. Only on sites listed in
+     RESUME_SITES on the server; elsewhere the server says "off" and nothing changes. -->
+<script>
+(function(){
+  var K="ls_rt";
+  function getLS(){ try{ return localStorage.getItem(K)||""; }catch(e){ return ""; } }
+  function getCk(){ try{ var m=document.cookie.match(/(?:^|; )ls_rt=([^;]+)/); return m?decodeURIComponent(m[1]):""; }catch(e){ return ""; } }
+  function put(v){
+    try{ if(v) localStorage.setItem(K,v); else localStorage.removeItem(K); }catch(e){}
+    try{ document.cookie="ls_rt="+(v?encodeURIComponent(v):"")+"; path=/; max-age="+(v?3888000:0)+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":""); }catch(e){}
+  }
+  function within(p,ms){ return Promise.race([p,new Promise(function(r){ setTimeout(r,ms); })]); }
+  if(typeof openSession!=="function" || typeof api!=="function") return;
+  var _open=openSession, RESUMING=false;
+  /* 1. every successful connect: keep a key for this phone (max 1.5 s, never blocks connecting) */
+  openSession=function(u,p,l){
+    if(RESUMING || !MAC || !SITE || !LOGIN || !u || !p) return _open(u,p,l);
+    within(api("/hotspot/resume/issue",{method:"POST",body:{mac:MAC,site:SITE,username:u,password:p}})
+      .then(function(d){ if(d && d.token) put(d.token); }).catch(function(){}),1500)
+      .then(function(){ _open(u,p,l); });
+  };
+  /* 2. on arrival: this phone already has a running package -> reconnect it silently */
+  var tok=getLS()||getCk();
+  if(!tok || !MAC || !SITE || !LOGIN || ERRMSG) return;
+  var AK="ls_rt_try_"+MAC, n=0;
+  try{ n=Number(sessionStorage.getItem(AK)||0); }catch(e){}
+  if(n>=2) return;                       /* never loop */
+  try{ sessionStorage.setItem(AK,String(n+1)); }catch(e){}
+  var b=document.getElementById("banner");
+  if(b) b.insertAdjacentHTML("afterbegin",'<div class="note info" id="lsRtNote"><span class="spin dark"></span>Reconnecting your packageâ¦</div>');
+  RESUMING=true;
+  api("/hotspot/resume",{method:"POST",body:{mac:MAC,site:SITE,token:tok}}).then(function(c){
+    if(!c || !c.username) throw new Error("");
+    _open(c.username,c.password,"Welcome back â reconnecting you nowâ¦");
+  }).catch(function(e){
+    RESUMING=false;
+    var el=document.getElementById("lsRtNote"); if(el && el.parentNode) el.parentNode.removeChild(el);
+    if(/not found|has ended|moved to another/i.test(String(e && e.message))) put("");
+  });
+})();
+</script>
+<!-- SIMPLE-PAGE 2026-12-03: packages first, like NetPap. The silent reconnect (RESUME-TOKEN) now
+     handles phones that change their WiFi address, so the extra boxes are folded away.
+     Help is still one tap away: Recover tab (number already filled in) and its "Show me how" link. -->
+<style>
+.lsmini{text-align:center;font-size:.85rem;margin:.2rem 0 1rem;opacity:.85}
+.lsmini a{color:#0f7d74;font-weight:700}
+</style>
+<script>
+(function(){
+  try{
+    /* 1. private-address guide: not shown on arrival any more (still opens from "Show me how") */
+    var f=document.getElementById("lsFix"); if(f) f.classList.add("hidden");
+    /* 2. "Already paid on this phone? Reconnect" box: Recover tab already has the number filled in */
+    var r=document.getElementById("lsReconnect");
+    if(r){ var bx=r.closest(".note"); if(bx && bx.parentNode) bx.parentNode.removeChild(bx); }
+    /* 3. app box -> one small line under the payment card (only where the app box was switched on) */
+    var a=document.getElementById("lsApp");
+    if(a){
+      var wasOn=!a.classList.contains("hidden"); a.classList.add("hidden");
+      var pc=document.getElementById("payCard");
+      if(wasOn && pc) pc.insertAdjacentHTML("afterend",'<p class="lsmini">Paying often? <a href="https://connect.lightspeed24x7.com/app/">Get the free Lightspeed app</a></p>');
+    }
+  }catch(e){}
+})();
+</script>
+<!-- BRAND-PAGE-TAIL 2026-12-03 v4: header line = short site name + help number (tap to call); package cards show the length only once -->
+<script>
+(function(){
+  try{
+    var SHORT={KISIIPOLY:"Kisii Poly",SHAMBARERE:"Shamberere",MATILI:"Matili",RVIST:"RVIST",MAASAIMARA:"Maasai Mara",
+      EGERTON:"Egerton",MOI:"Moi",RONGO:"Rongo",KISII:"Kisii Uni",KAIBOI:"Kaiboi",KABIANGA:"Kabianga",KIBABII:"Kibabii",
+      SANGALO:"Sangalo",MAWEGO:"Mawego",KABARAK:"Kabarak",EMINING:"Emining"};
+    var info=(typeof SITEINFO!=="undefined" && SITEINFO[SITE])||null;
+    var num=info ? (String(info[1]).split("&middot;")[0]||"").replace(/[^0-9]/g,"") : "0715085056";
+    if(num.length<9) num="0715085056";
+    var pretty=num.replace(/^(\d{4})(\d{3})(\d+)$/,"$1 $2 $3");
+    var name=SHORT[SITE] || (info ? info[0] : "");
+    var s=document.getElementById("lsSite");
+    if(s) s.innerHTML=(name?name+" &middot; ":"")+'<a href="tel:'+num+'" style="color:inherit;text-decoration:none">Help '+pretty+'</a>';
+    var h=document.getElementById("lsHelp"); if(h){ h.href="tel:"+num; h.innerHTML="&#128222; Call"; }
+    /* drop the small length line when the package name already says it (e.g. "1 Hour" / "1 hour") */
+    var box=document.getElementById("pkgs");
+    var tidy=function(){ Array.prototype.forEach.call(box.querySelectorAll(".pkg"),function(b){
+      var t=b.querySelector(".t"), d=b.querySelector(".d");
+      if(t && d && /\d/.test(t.textContent)) d.style.display="none"; }); };
+    if(box){ tidy(); new MutationObserver(tidy).observe(box,{childList:true}); }
+  }catch(e){}
+})();
+</script>
+<!-- ARRIVE-LOGIN 2026-12-08: a phone that already has a running package on THIS WiFi address
+     (e.g. it paid, left the sign-in window for the M-PESA PIN and came back) is logged in
+     automatically. Read-only on the server: never pays, never moves a package. Max 2 tries per visit. -->
+<script>
+(function(){
+  try{
+    if(!MAC || !SITE || !LOGIN || ERRMSG) return;
+    if(typeof api!=="function" || typeof openSession!=="function") return;
+    var AK="ls_arr_try_"+MAC, n=0;
+    try{ n=Number(sessionStorage.getItem(AK)||0); }catch(e){}
+    if(n>=2) return;                              /* never loop */
+    var waited=0, me=MAC.toUpperCase().replace(/-/g,":");
+    (function go(){
+      if(document.getElementById("lsRtNote")){   /* silent reconnect is busy: let it finish first */
+        waited+=300; if(waited>9000) return;
+        setTimeout(go,300); return;
+      }
+      try{ sessionStorage.setItem(AK,String(n+1)); }catch(e){}
+      api("/hotspot/status?mac="+encodeURIComponent(MAC)+"&site="+encodeURIComponent(SITE)).then(function(s){
+        if(!s || !s.access_active || !s.username || !s.password) return;
+        if(String(s.username).toUpperCase().replace(/-/g,":")!==me) return;   /* only this phone's own package */
+        if(document.getElementById("lsRtNote")) return;
+        openSession(s.username,s.password,"Welcome back - your package is still running. Connecting you now...");
+      }).catch(function(){});
+    })();
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
