@@ -144,7 +144,8 @@ def main():
 
         if response_data.get("status") == "IGNORED":
             print(f'\nComponent "{component}" is invalid ❌')
-            break
+            # break
+            continue
 
         else:
             callback_accepted_at = callback_response_received_at
