@@ -3,11 +3,14 @@ import uuid
 import pprint
 import json
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import get_id
 import txn_code
 import lightspeed
 
+
+EAT = ZoneInfo("Africa/Nairobi")
 
 MAC_ADDRESS = "E4:A7:A0:D7:D6:06"
 PHONE_NUMBER = "254101860601"
@@ -22,7 +25,13 @@ ORIGINATING_IP = "196.201.212.74"
 BUSINESS_SHORTCODE = "5461636"
 
 
+def now_eat():
+    return datetime.now(EAT)
+
+
 def log_timestamp(label, timestamp):
+    timestamp = timestamp.astimezone(EAT)
+
     print(f"\n========== {label} ==========")
     print(f"Date:       {timestamp.strftime('%Y-%m-%d')}")
     print(f"Time:       {timestamp.strftime('%H:%M:%S.%f')}")
@@ -70,7 +79,7 @@ def main():
         router_id=ROUTER_ID
     )
 
-    stk_response_received_at = datetime.now().astimezone()
+    stk_response_received_at = now_eat()
 
     print("\nSTK prompt response:")
     pprint.pprint(stk_response)
@@ -112,7 +121,7 @@ def main():
             transaction_datetime_for_callback
         )
 
-        callback_response_received_at = datetime.now().astimezone()
+        callback_response_received_at = now_eat()
 
         print("\nCallback response:")
         pprint.pprint(callback_response)
