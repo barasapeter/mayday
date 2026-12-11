@@ -8,6 +8,8 @@ from zoneinfo import ZoneInfo
 import get_id
 import txn_code
 import lightspeed
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 
 EAT = ZoneInfo("Africa/Nairobi")
@@ -40,9 +42,19 @@ def log_timestamp(label, timestamp):
     print("=" * (len(label) + 22))
 
 
+
 def send_callback(component, date_time, transaction_datetime_for_callback):
     date, time = date_time
-    time = str(int(time) - 1)
+
+    checkout_datetime = datetime.strptime(
+        date + time,
+        "%d%m%Y%H%M%S"
+    ).replace(tzinfo=EAT)
+
+    checkout_datetime -= timedelta(seconds=1)
+
+    date = checkout_datetime.strftime("%d%m%Y")
+    time = checkout_datetime.strftime("%H%M%S")
 
     checkout_request_id = get_id.generate_checkout_request_id(
         phone_suffix=PHONE_SUFFIX,
