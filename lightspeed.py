@@ -94,7 +94,7 @@ def send_mpesa_callback(
         "x-forwarded-for": originating_ip,
         "x-real-ip": originating_ip
     }
-    pprint.pprint(payload)
+
 
     try:
         response = requests.post(
